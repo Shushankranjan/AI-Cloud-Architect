@@ -12,3 +12,9 @@ frontend/out/
 .run-logs/
 *.log
 .DS_Store
+
+# Ignore all dotfiles and dot-directories, except the example environment file
+# and this gitignore file.
+.*
+!.gitignore
+!.env.example

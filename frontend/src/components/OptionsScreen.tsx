@@ -10,13 +10,17 @@ import { Button, Card, Icon, SectionTitle, cx } from "./ui";
 export function OptionsScreen({
   generated,
   busy,
+  regenerating,
   onSelect,
   onRefine,
+  onRegenerate,
 }: {
   generated: GenerateResponse;
   busy: boolean;
+  regenerating: boolean;
   onSelect: (optionId: string) => void;
   onRefine: () => void;
+  onRegenerate: () => void;
 }) {
   const [showTable, setShowTable] = useState(false);
   const { options, recommendation, constraints } = generated;
@@ -30,7 +34,7 @@ export function OptionsScreen({
             3 architecture options
           </h2>
           <p className="text-sm text-slate-500">
-            Pick one to generate its diagram and analysis — or refine the requirements.
+            Tailored to your selections — pick one or shuffle for 3 fresh alternatives.
           </p>
         </div>
         <div className="flex gap-2">
@@ -38,7 +42,15 @@ export function OptionsScreen({
             <Icon name="Columns2" />
             {showTable ? "Hide comparison" : "Compare side-by-side"}
           </Button>
-          <Button variant="secondary" onClick={onRefine}>
+          <Button
+            variant="ghost"
+            onClick={onRegenerate}
+            disabled={regenerating || busy}
+          >
+            <Icon name="Shuffle" />
+            {regenerating ? "Generating…" : "3 new options"}
+          </Button>
+          <Button variant="secondary" onClick={onRefine} disabled={regenerating || busy}>
             <Icon name="PencilLine" />
             Modify requirements
           </Button>

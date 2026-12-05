@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, HTTPException
 
 from app import fixtures, llm
-from app.prompts import analyse, chat as chat_prompt, diagram, extract_constraints, generate_options
+from app.prompts import analyse, chat as chat_prompt, diagram, diagram_views, extract_constraints, generate_options
 from app.schemas import (
     ChatMessage,
     ChatRequest,

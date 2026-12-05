@@ -7,6 +7,7 @@ import {
   PencilLine,
   RotateCcw,
   Send,
+  Shuffle,
   Sparkles,
   type IconNode,
 } from "lucide";
@@ -24,6 +25,7 @@ const ICONS = {
   Check,
   ChevronDown,
   Send,
+  Shuffle,
 } as const satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICONS;

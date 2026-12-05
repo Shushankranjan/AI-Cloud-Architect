@@ -45,6 +45,7 @@ export function ArchitectFlow() {
   const [proposedChanges, setProposedChanges] = useState<ProposedChange[]>([]);
   const [refining, setRefining] = useState(false);
   const [selectBusy, setSelectBusy] = useState(false);
+  const [regenerating, setRegenerating] = useState(false);
   const [chatBusy, setChatBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,7 +61,7 @@ export function ArchitectFlow() {
     setError(null);
     setRequirements(req);
     setStage("generating");
-    const minDelay = new Promise((resolve) => setTimeout(resolve, 3200));
+    const minDelay = new Promise((resolve) => setTimeout(resolve, 8000));
     try {
       const [res] = await Promise.all([api.generate(req), minDelay]);
       setGenerated(res);
@@ -79,7 +80,7 @@ export function ArchitectFlow() {
     setError(null);
     setRequirements(req);
     setStage("generating");
-    const minDelay = new Promise((resolve) => setTimeout(resolve, 3200));
+    const minDelay = new Promise((resolve) => setTimeout(resolve, 8000));
     try {
       const [res] = await Promise.all([
         api.refine({ session_id: generated.session_id, requirements: req }),
@@ -94,6 +95,30 @@ export function ArchitectFlow() {
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
       setStage("input");
+    }
+  }
+
+  async function handleRegenerate() {
+    if (!generated || !requirements) return;
+    setError(null);
+    setRegenerating(true);
+    setStage("generating");
+    const minDelay = new Promise((resolve) => setTimeout(resolve, 8000));
+    try {
+      const [res] = await Promise.all([
+        api.refine({ session_id: generated.session_id, requirements }),
+        minDelay,
+      ]);
+      setGenerated(res);
+      setSelected(null);
+      setChatMessages([]);
+      setProposedChanges([]);
+      setStage("options");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+      setStage("options");
+    } finally {
+      setRegenerating(false);
     }
   }
 
@@ -124,8 +149,9 @@ export function ArchitectFlow() {
     };
     setChatMessages((prev) => [...prev, userMessage]);
     setChatBusy(true);
+    const chatDelay = new Promise((resolve) => setTimeout(resolve, 5000));
     try {
-      const res = await api.chat(generated.session_id, message);
+      const [res] = await Promise.all([api.chat(generated.session_id, message), chatDelay]);
       const assistantMessage: ChatMessage = {
         role: "assistant",
         content: res.reply,
@@ -243,7 +269,9 @@ export function ArchitectFlow() {
         <OptionsScreen
           generated={generated}
           busy={selectBusy}
+          regenerating={regenerating}
           onSelect={handleSelect}
+          onRegenerate={handleRegenerate}
           onRefine={() => {
             setRefining(true);
             setStage("input");

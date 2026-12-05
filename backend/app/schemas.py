@@ -230,7 +230,8 @@ class Diagram(BaseModel):
 class SelectResponse(BaseModel):
     session_id: str
     selected_option_id: str
-    diagram: Diagram
+    diagram: Diagram                        # kept for backward compat (first view)
+    diagrams: list[Diagram] = []            # all 5 perspective diagrams
     analysis: Analysis
 
 
@@ -298,6 +299,7 @@ class Session(BaseModel):
     recommendation: Recommendation | None = None
     selected_option_id: str | None = None
     diagram: Diagram | None = None
+    diagrams: list[Diagram] = []
     analysis: Analysis | None = None
     chat_history: list[ChatMessage] = []
 

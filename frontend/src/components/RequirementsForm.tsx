@@ -204,7 +204,7 @@ Example: I'm building a project management SaaS for small teams. Expect ~5,000 u
 
         <div className="mt-6 flex items-center justify-between">
           <p className="text-xs text-slate-500">
-            The AI extracts constraints, then drafts 3 architectures.
+            The AI picks the 3 best-fit architectures from 8 paradigms based on your selections.
           </p>
           <Button onClick={handleSubmit} disabled={busy} className="px-6 py-2.5">
             <Icon name="Sparkles" />
